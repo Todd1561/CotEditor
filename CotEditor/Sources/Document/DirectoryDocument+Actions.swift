@@ -47,7 +47,8 @@ extension DirectoryDocument {
                  #selector(printDocument),
                  #selector(changeEncoding),
                  #selector(changeLineEnding),
-                 #selector(toggleEditable):
+                 #selector(toggleEditable),
+                 #selector(toggleFollowFile):
                 // -> PreviewDocument doesn't support file manipulation.
                 return (self.currentDocument as? TextDocument)?.validateUserInterfaceItem(item) ?? false
                 
@@ -181,6 +182,12 @@ extension DirectoryDocument {
     @objc func toggleEditable(_ sender: Any?) {
         
         (self.currentDocument as? TextDocument)?.toggleEditable(sender)
+    }
+    
+    
+    @objc func toggleFollowFile(_ sender: Any?) {
+        
+        (self.currentDocument as? TextDocument)?.toggleFollowFile(sender)
     }
     
     

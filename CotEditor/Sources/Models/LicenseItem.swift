@@ -41,6 +41,14 @@ struct LicenseItem {
 #endif
     
     private static let commonItems = [
+        Self(name: "Prettier",
+             url: "https://github.com/prettier/prettier",
+             copyright: "© James Long and contributors",
+             license: .mit),
+        Self(name: "js-beautify",
+             url: "https://github.com/beautifier/js-beautify",
+             copyright: "© 2007-2018 Einar Lielmanis, Liam Newman, and contributors.",
+             license: .mit),
         Self(name: "swift-tree-sitter",
              url: "https://github.com/tree-sitter/swift-tree-sitter",
              copyright: "© 2021, Chime\nAll rights reserved.",

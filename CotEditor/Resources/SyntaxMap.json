@@ -530,7 +530,8 @@
       "xslt",
       "xsd",
       "rlx",
-      "rdf"
+      "rdf",
+      "config"
     ]
   },
   "Xcode Project" : {

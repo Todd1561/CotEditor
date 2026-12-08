@@ -222,8 +222,17 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
     override func synchronizeWindowTitleWithDocumentName() {
         
         super.synchronizeWindowTitleWithDocumentName()
-        
+
+        // keep the short name for the tab, and show the full file path as its tooltip
+        // -> The tab title needs to be set explicitly because it otherwise follows the window title.
+        let filePath = (self.fileDocument?.fileURL ?? (self.document as? NSDocument)?.fileURL)?.path(percentEncoded: false)
+        if let window = self.window {
+            window.tab.title = window.title
+            window.tab.toolTip = filePath
+        }
+
         if let remoteState = (self.fileDocument as? RemoteDocument)?.remoteState {
+            self.window?.tab.toolTip = nil
             self.window?.representedURL = nil
             self.window?.subtitle = remoteState.file.isConnected
                 ? String(localized: "Remote", table: "Document", comment: "window subtitle; for remote document")
@@ -231,11 +240,21 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
             return
         }
         
+        let isFollowingFile = (self.fileDocument as? TextDocument)?.isFollowingFile == true
+        let followingLabel = String(localized: "Following", table: "Document", comment: "window subtitle; shown while the document follows the file changes")
+        
         if self.isDirectoryDocument {
             // display current document title as window subtitle
-            self.window?.subtitle = self.fileDocument?.fileURL?.lastPathComponent
+            let subtitle = self.fileDocument?.fileURL?.path(percentEncoded: false)
                 ?? self.fileDocument?.displayName
                 ?? ""
+            self.window?.subtitle = isFollowingFile ? subtitle + " \u{2014} " + followingLabel : subtitle
+        } else {
+            if let filePath {
+                // display the full file path in the title bar
+                self.window?.title = filePath
+            }
+            self.window?.subtitle = isFollowingFile ? followingLabel : ""
         }
     }
     

@@ -71,6 +71,7 @@
         "Resources/cot": "text.script.python",
       },
       "opaque-folders": [
+        "Resources/Formatters",
         "Resources/Licenses",
         "Resources/Syntaxes",
         "Resources/Themes",

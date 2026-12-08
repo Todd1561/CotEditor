@@ -394,6 +394,78 @@ final class EditorTextViewController: NSViewController, NSServicesMenuRequestor,
     }
     
     
+    /// Beautifies the selection, or the whole document when nothing is selected.
+    @IBAction func formatDocument(_ sender: Any?) {
+        
+        guard let language = self.formatLanguage, self.textView.isEditable else { return NSSound.beep() }
+        
+        let textView = self.textView
+        let string = textView.string.immutable
+        let nsString = string as NSString
+        let selectedRange = textView.selectedRange
+        let isPartial = !selectedRange.isEmpty
+        // -> A YAML fragment is parsable only when its lines are complete and consistently indented.
+        let dedentsSource = isPartial && language == .yaml
+        let range = if !isPartial {
+            NSRange(location: 0, length: nsString.length)
+        } else if dedentsSource {
+            nsString.lineContentsRange(for: selectedRange)
+        } else {
+            selectedRange
+        }
+        let originalSource = nsString.substring(with: range)
+        let lineEnding = textView.lineEnding.string
+        let options = FormatOptions(tabWidth: textView.tabWidth,
+                                    usesTabs: !textView.isAutomaticTabExpansionEnabled,
+                                    lineEnding: lineEnding)
+        
+        guard !originalSource.isEmpty else { return }
+        
+        // find the indentation of the line where the selection starts to keep a fragment aligned
+        var indent = ""
+        var firstLineIndent = ""
+        if isPartial {
+            let lineStart = nsString.lineRange(for: NSRange(location: range.location, length: 0)).location
+            var indentEnd = lineStart
+            while indentEnd < nsString.length, [0x20, 0x09].contains(nsString.character(at: indentEnd)) {
+                indentEnd += 1
+            }
+            indent = nsString.substring(with: NSRange(lineStart..<indentEnd))
+            if range.location < indentEnd {
+                firstLineIndent = nsString.substring(with: NSRange(range.location..<indentEnd))
+            }
+        }
+        let source = dedentsSource ? originalSource.removingLineIndent(indent, lineEnding: lineEnding) : originalSource
+        
+        Task { [indent, firstLineIndent] in
+            let formatted: String
+            do {
+                formatted = try await CodeFormatter.shared.format(source, language: language, options: options)
+                    .indentingLines(with: indent, firstLineIndent: firstLineIndent, lineEnding: lineEnding)
+            } catch {
+                NSSound.beep()
+                if let window = textView.window {
+                    self.presentError(error, modalFor: window, delegate: nil, didPresent: nil, contextInfo: nil)
+                }
+                return
+            }
+            
+            // give up if the document was edited while formatting
+            guard textView.string == string, formatted != originalSource else { return }
+            
+            let newSelectedRange = isPartial
+                ? NSRange(location: range.location, length: formatted.utf16.count)
+                : NSRange(location: min(selectedRange.location, formatted.utf16.count), length: 0)
+            
+            textView.isApprovedTextChange = true
+            defer { textView.isApprovedTextChange = false }
+            
+            textView.replace(with: formatted, range: range, selectedRange: newSelectedRange,
+                             actionName: String(localized: "Format Document", table: "MainMenu", comment: "verb; undo action name"))
+        }
+    }
+    
+    
     /// Shows the advanced counter.
     @IBAction func toggleAdvancedCounter(_ sender: Any?) {
         
@@ -503,6 +575,16 @@ final class EditorTextViewController: NSViewController, NSServicesMenuRequestor,
 }
 
 
+extension EditorTextViewController {
+    
+    /// The language to use for formatting the document, or `nil` if the document is not supported.
+    private var formatLanguage: FormatLanguage? {
+        
+        FormatLanguage(syntaxName: self.document.syntaxName, fileExtension: self.document.fileURL?.pathExtension)
+    }
+}
+
+
 extension EditorTextViewController: NSUserInterfaceValidations {
     
     func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
@@ -510,6 +592,9 @@ extension EditorTextViewController: NSUserInterfaceValidations {
         switch item.action {
             case #selector(showUnicodeInputPanel):
                 return self.textView.isEditable
+                
+            case #selector(formatDocument):
+                return self.textView.isEditable && self.formatLanguage != nil
             case #selector(toggleAdvancedCounter):
                 (item as? NSMenuItem)?.title = (self.advancedCounterView == nil)
                     ? String(localized: "Advanced Character Count…", table: "AdvancedCharacterCount", comment: "noun; menu item; opens options for advanced character counting")

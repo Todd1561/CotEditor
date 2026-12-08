@@ -6,7 +6,8 @@
       "xslt",
       "xsd",
       "rlx",
-      "rdf"
+      "rdf",
+      "config"
     ]
   },
   "kind" : "code",

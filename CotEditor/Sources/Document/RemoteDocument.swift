@@ -118,6 +118,13 @@ import RMate
     }
     
     
+    override var supportsFileFollowing: Bool {
+        
+        // -> The file of a remote document is just a local working copy.
+        self.remoteState == nil
+    }
+    
+    
     override func copyPath(_ sender: Any?) {
         
         guard let remoteState else { return super.copyPath(sender) }

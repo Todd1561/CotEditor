@@ -611,6 +611,12 @@ Gw
                                                 <action selector="toggleEditable:" target="Ady-hI-5gd" id="jii-oY-CPs"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Follow File" secondaryImage="arrow.down.to.line" catalog="system" id="fLw-Fl-3Kp">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="toggleFollowFile:" target="Ady-hI-5gd" id="fLw-Ac-4Tq"/>
+                                            </connections>
+                                        </menuItem>
                                     </items>
                                 </menu>
                             </menuItem>
@@ -897,6 +903,12 @@ Gw
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="trimTrailingWhitespace:" target="Ady-hI-5gd" id="5DQ-Ed-A6I"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Format Document" secondaryImage="wand.and.sparkles" catalog="system" id="fMt-Dc-7Qx">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="formatDocument:" target="Ady-hI-5gd" id="fMt-Ac-8Rz"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="174"/>
@@ -1483,5 +1495,6 @@ AAAAFBk
         <image name="textformat.size" catalog="system" width="18" height="12"/>
         <image name="textformat.size.larger" catalog="system" width="11" height="12"/>
         <image name="textformat.size.smaller" catalog="system" width="9" height="9"/>
+        <image name="wand.and.sparkles" catalog="system" width="18" height="16"/>
     </resources>
 </document>

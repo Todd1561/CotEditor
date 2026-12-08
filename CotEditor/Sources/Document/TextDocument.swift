@@ -79,6 +79,13 @@ extension NSTextView: EditorCounter.Source { }
     }
     private let _isVerticalText: Mutex<Bool> = .init(false)
     
+    /// Whether the document is showing the file contents live as another process appends to the file.
+    nonisolated var isFollowingFile: Bool {
+        
+        self._isFollowingFile.withLock(\.self)
+    }
+    @ObservationIgnored private let _isFollowingFile: Mutex<Bool> = .init(false)
+    
     
     // MARK: Readonly Properties
     
@@ -109,6 +116,12 @@ extension NSTextView: EditorCounter.Source { }
     // temporal data used only within saving process
     private let pendingFileData: Mutex<Data?> = .init(nil)
     private let lastAdditionalFileAttributes: Mutex<[String: any Sendable]> = .init([:])
+    
+    // states for the file following
+    @ObservationIgnored private var fileFollower: FileFollower?
+    @ObservationIgnored private var followTask: Task<Void, Never>?
+    @ObservationIgnored private var followPendingData = Data()  // tail bytes that don't form a whole character yet
+    @ObservationIgnored private var wasEditableBeforeFollowing = true
     
     private var urlDetector: URLDetector?
     
@@ -161,7 +174,7 @@ extension NSTextView: EditorCounter.Source { }
         super.encodeRestorableState(with: coder, backgroundQueue: queue)
         
         coder.encode(self.allowsLossySaving, forKey: SerializationKey.allowsLossySaving)
-        coder.encode(self.isEditable, forKey: SerializationKey.isEditable)
+        coder.encode(self.isFollowingFile ? self.wasEditableBeforeFollowing : self.isEditable, forKey: SerializationKey.isEditable)
         coder.encode(self.isTransient, forKey: SerializationKey.isTransient)
         coder.encode(self.isVerticalText, forKey: SerializationKey.isVerticalText)
         coder.encode(self.suppressesInconsistentLineEndingAlert, forKey: SerializationKey.suppressesInconsistentLineEndingAlert)
@@ -248,6 +261,9 @@ extension NSTextView: EditorCounter.Source { }
         
         didSet {
             Task { @MainActor in
+                if self.isFollowingFile, self.fileFollower?.url != self.fileURL {
+                    self.stopFollowingFile()
+                }
                 self.synchronizeFileType()
                 NotificationCenter.default.post(NSDocument.DidChangeFileURLMessage(), subject: self)
             }
@@ -693,6 +709,9 @@ extension NSTextView: EditorCounter.Source { }
         
         super.close()
         
+        self.fileFollower?.cancel()
+        self.followTask?.cancel()
+        
         self.syntaxUpdateObserver = nil
         self.textStorageObserver?.cancel()
         self.defaultObservers.removeAll()
@@ -876,6 +895,9 @@ extension NSTextView: EditorCounter.Source { }
         // [caution] DO NOT invoke `super.presentedItemDidChange()` that reverts document automatically if autosavesInPlace is enabled.
 //        super.presentedItemDidChange()
         
+        // -> The file follower handles the file changes by itself.
+        guard !self.isFollowingFile else { return }
+        
         let strategy = UserDefaults.standard[.documentConflictOption]
         
         guard strategy != .ignore else { return }
@@ -941,6 +963,14 @@ extension NSTextView: EditorCounter.Source { }
                                      item.tag != SyntaxMenuTag.recentItem.rawValue &&
                                      UserDefaults.standard[.hiddenSyntaxes].contains(name))
                 }
+                
+            case #selector(toggleFollowFile):
+                (item as? NSMenuItem)?.state = self.isFollowingFile ? .on : .off
+                return self.isFollowingFile || self.canFollowFile
+                
+            case #selector(toggleEditable) where self.isFollowingFile:
+                // -> The document is read-only while following the file.
+                return false
                 
             case #selector(toggleEditable):
                 if let item = item as? NSMenuItem {
@@ -1267,7 +1297,20 @@ extension NSTextView: EditorCounter.Source { }
     /// Toggles the state of the read-only mode.
     @IBAction func toggleEditable(_ sender: Any?) {
         
+        guard !self.isFollowingFile else { return NSSound.beep() }
+        
         self.isEditable.toggle()
+    }
+    
+    
+    /// Toggles the mode that shows the file contents live as another process appends to the file, like `tail -f`.
+    @IBAction func toggleFollowFile(_ sender: Any?) {
+        
+        if self.isFollowingFile {
+            self.stopFollowingFile()
+        } else {
+            self.startFollowingFile()
+        }
     }
     
     
@@ -1424,6 +1467,149 @@ extension NSTextView: EditorCounter.Source { }
         }
         
         return (didChange, modificationDate)
+    }
+    
+    
+    // MARK: File Following
+    
+    /// Whether the document type supports following its file.
+    var supportsFileFollowing: Bool {
+        
+        true
+    }
+    
+    
+    /// Whether the document can start following its file.
+    private var canFollowFile: Bool {
+        
+        self.supportsFileFollowing && self.fileURL != nil && !self.isDocumentEdited
+    }
+    
+    
+    /// Starts showing the file contents live in the read-only mode.
+    private func startFollowingFile() {
+        
+        guard self.canFollowFile, !self.isFollowingFile, let fileURL = self.fileURL else { return NSSound.beep() }
+        
+        // bring the document in sync with the file first
+        if let (didChange, _) = try? self.checkFileContentsDidChange(), didChange {
+            guard self.revert() else { return }
+        }
+        
+        let follower = FileFollower(url: fileURL, offset: UInt64(self.fileData.withLock { $0?.count ?? 0 }))
+        
+        self.wasEditableBeforeFollowing = self.isEditable
+        self.isEditable = false
+        self.followPendingData = Data()
+        self.fileFollower = follower
+        self._isFollowingFile.withLock { $0 = true }
+        
+        self.followTask = Task { [weak self] in
+            for await event in follower.events {
+                guard let self, self.fileFollower === follower else { return }
+                
+                switch event {
+                    case .appended(let data):
+                        self.appendFollowedData(data, follower: follower)
+                    case .reset:
+                        self.reloadFollowedFile(follower: follower)
+                }
+            }
+        }
+        follower.start()
+        
+        for textView in self.textViews {
+            textView.scrollToEndOfDocument(nil)
+        }
+        self.windowController?.synchronizeWindowTitleWithDocumentName()
+    }
+    
+    
+    /// Stops following the file and restores the editable state.
+    private func stopFollowingFile() {
+        
+        guard self.isFollowingFile else { return }
+        
+        let hasPendingData = !self.followPendingData.isEmpty
+        
+        self.fileFollower?.cancel()
+        self.fileFollower = nil
+        self.followTask?.cancel()
+        self.followTask = nil
+        self.followPendingData = Data()
+        self._isFollowingFile.withLock { $0 = false }
+        self.isEditable = self.wasEditableBeforeFollowing
+        
+        // show the bytes held back because they didn't form a whole character
+        if hasPendingData {
+            self.revert()
+        }
+        
+        self.windowController?.synchronizeWindowTitleWithDocumentName()
+    }
+    
+    
+    /// Appends the data added to the file to the end of the document.
+    ///
+    /// - Parameters:
+    ///   - data: The data appended to the file.
+    ///   - follower: The follower that reported the data.
+    private func appendFollowedData(_ data: Data, follower: FileFollower) {
+        
+        // keep the stored file data the same as the file so that it isn't regarded as an external change later
+        self.fileData.withLock { $0?.append(data) }
+        if var fileURL = self.fileURL {
+            fileURL.removeCachedResourceValue(forKey: .contentModificationDateKey)
+            if let date = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
+                self.fileModificationDate = date
+            }
+        }
+        
+        // decode, holding back the tail bytes when they are a part of an incomplete multi-byte character
+        var data = self.followPendingData + data
+        var heldData = Data()
+        let encoding = self.fileEncoding.encoding
+        var string = String(data: data, encoding: encoding)
+        while string == nil, heldData.count < 3, !data.isEmpty {
+            heldData.insert(data.removeLast(), at: 0)
+            string = String(data: data, encoding: encoding)
+        }
+        guard let string else {
+            return self.reloadFollowedFile(follower: follower)
+        }
+        self.followPendingData = heldData
+        
+        guard !string.isEmpty else { return }
+        
+        let pinnedTextViews = self.textViews.filter(\.isScrolledToEnd)
+        let wasEmpty = self.textStorage.length == 0
+        
+        // -> Not registered to the undo manager so as not to mark the document as edited.
+        self.textStorage.replaceCharacters(in: NSRange(location: self.textStorage.length, length: 0), with: string)
+        if wasEmpty {
+            self.viewController?.invalidateStyleInTextStorage()
+        }
+        
+        for textView in pinnedTextViews {
+            textView.scrollToEndOfDocument(nil)
+        }
+    }
+    
+    
+    /// Reads the whole followed file again, for example, when it was truncated or replaced.
+    ///
+    /// - Parameter follower: The follower that reported the change.
+    private func reloadFollowedFile(follower: FileFollower) {
+        
+        let pinnedTextViews = self.textViews.filter(\.isScrolledToEnd)
+        
+        self.followPendingData = Data()
+        self.revert()
+        follower.seek(to: UInt64(self.fileData.withLock { $0?.count ?? 0 }))
+        
+        for textView in pinnedTextViews {
+            textView.scrollToEndOfDocument(nil)
+        }
     }
     
     

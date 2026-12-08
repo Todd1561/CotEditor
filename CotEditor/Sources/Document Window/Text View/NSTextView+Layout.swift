@@ -66,6 +66,15 @@ extension NSTextView {
     }
     
     
+    /// Whether the end of the text is currently visible in the scroll view.
+    final var isScrolledToEnd: Bool {
+        
+        guard let rect = self.boundingRect(for: NSRange(location: (self.string as NSString).length, length: 0)) else { return true }
+        
+        return self.visibleRect.intersects(rect.insetBy(dx: -1, dy: -1))
+    }
+    
+    
     /// Returns bounding rectangle (in text view coordinates) enclosing all the given character range.
     ///
     /// - Parameter range: The character range to enclose.
