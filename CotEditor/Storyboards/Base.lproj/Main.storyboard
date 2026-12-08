@@ -695,6 +695,12 @@ Gw
                                                             <action selector="showWarningsInspector:" target="Ady-hI-5gd" id="tsP-25-icL"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem title="Markdown Preview" secondaryImage="eye" catalog="system" id="mDp-Vw-5Hn">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleMarkdownPreview:" target="Ady-hI-5gd" id="mDp-Ac-6Jr"/>
+                                                        </connections>
+                                                    </menuItem>
                                                     <menuItem isSeparatorItem="YES" id="XF7-Qo-Y5g"/>
                                                     <menuItem title="Show Inspector" secondaryImage="sidebar.trailing" catalog="system" keyEquivalent="i" id="I2p-KB-gxR">
                                                         <connections>
@@ -1347,6 +1353,7 @@ CA
         <image name="ellipsis.curlybraces" catalog="system" width="19" height="16"/>
         <image name="eraser" catalog="system" width="16" height="16"/>
         <image name="exclamationmark.triangle" catalog="system" width="17" height="15"/>
+        <image name="eye" catalog="system" width="21" height="13"/>
         <image name="eyedropper.halffull" catalog="system" width="17" height="16"/>
         <image name="filemenu.and.selection" catalog="system" width="18" height="14"/>
         <image name="finder" catalog="system" width="16" height="15"/>

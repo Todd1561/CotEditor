@@ -1,5 +1,27 @@
 # CotEditor
 
+> [!NOTE]
+> ## About this fork
+>
+> This is a personal fork of [CotEditor](https://github.com/coteditor/CotEditor) with a few extra features. It is not affiliated with or endorsed by the original project, and everything below this note is the original project's README.
+>
+> __All of the changes in this fork were 100% vibe-coded__ with an AI coding assistant (Claude Code). No line of it was written by hand, and it has had only light manual testing, so use it at your own risk.
+>
+> ### What's different from the original
+>
+> - __Full file path in the title bar.__ The window title shows the full path of the current document, and hovering over a tab shows its full path as a tooltip.
+> - __Format Document__ (Edit menu). Beautifies the selection, or the whole document, following the document's indent settings. Supports JavaScript/JSON, CSS, HTML and XML/SVG/`.config` (via [js-beautify](https://github.com/beautifier/js-beautify)) and YAML (via [Prettier](https://github.com/prettier/prettier)).
+> - __`.config` files open as XML.__
+> - __Follow File__ (Format menu). A read-only `tail -f` style mode that shows new content live as another process appends to the file, and keeps the view scrolled to the end.
+> - __Markdown Preview__ (View > Inspector). A live preview of Markdown documents in the inspector panel (via [markdown-it](https://github.com/markdown-it/markdown-it)). Images and raw HTML are not rendered.
+>
+> ### Things to know
+>
+> - The formatters and the Markdown renderer are bundled JavaScript libraries that run locally inside the app; nothing is sent anywhere.
+> - The Markdown preview uses a web view, which requires the app's outgoing-network sandbox entitlement. The preview page itself blocks all network loads.
+> - The new menu items are in English only.
+> - This fork is not available on the Mac App Store. Build it from source as described in [How to Build](#how-to-build) (the ad-hoc signing route).
+
 CotEditor is a lightweight plain text editor designed for macOS. The project aims to provide a general plain text editor for everyone with an intuitive macOS-native user interface.
 
 - __Requirement__: macOS Tahoe 26 or later

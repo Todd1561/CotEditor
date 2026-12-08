@@ -41,6 +41,10 @@ struct LicenseItem {
 #endif
     
     private static let commonItems = [
+        Self(name: "markdown-it",
+             url: "https://github.com/markdown-it/markdown-it",
+             copyright: "© 2014 Vitaly Puzrin, Alex Kocharin.",
+             license: .mit),
         Self(name: "Prettier",
              url: "https://github.com/prettier/prettier",
              copyright: "© James Long and contributors",

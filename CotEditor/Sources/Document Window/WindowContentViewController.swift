@@ -261,6 +261,9 @@ final class WindowContentViewController: NSSplitViewController, NSToolbarItemVal
             case #selector(showOutlineInspector):
                 (item as? NSMenuItem)?.state = self.isInspectorShown(pane: .outline) ? .on : .off
                 
+            case #selector(toggleMarkdownPreview):
+                (item as? NSMenuItem)?.state = self.isInspectorShown(pane: .preview) ? .on : .off
+                
             case #selector(showWarningsInspector):
                 (item as? NSMenuItem)?.state = self.isInspectorShown(pane: .warnings) ? .on : .off
                 
@@ -363,6 +366,17 @@ final class WindowContentViewController: NSSplitViewController, NSToolbarItemVal
     @IBAction func showWarningsInspector(_ sender: Any?) {
         
         self.showInspector(pane: .warnings)
+    }
+    
+    
+    /// Shows the Markdown preview pane, or hides the inspector if the pane is already shown.
+    @IBAction func toggleMarkdownPreview(_ sender: Any?) {
+        
+        if self.isInspectorShown(pane: .preview) {
+            self.inspectorViewItem.animator().isCollapsed = true
+        } else {
+            self.showInspector(pane: .preview)
+        }
     }
     
     

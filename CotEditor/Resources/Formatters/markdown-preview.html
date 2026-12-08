@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="color-scheme" content="light dark">
+<style>
+:root {
+    color-scheme: light dark;
+    --border: rgba(128, 128, 128, 0.35);
+    --subtle: rgba(128, 128, 128, 0.14);
+}
+html {
+    font: 13px/1.55 -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+body {
+    margin: 0;
+    padding: 12px 16px 24px;
+    overflow-wrap: break-word;
+}
+h1, h2, h3, h4, h5, h6 {
+    line-height: 1.25;
+    margin: 1.3em 0 0.5em;
+}
+h1 { font-size: 1.7em; }
+h2 { font-size: 1.4em; }
+h3 { font-size: 1.2em; }
+h4, h5, h6 { font-size: 1em; }
+h1, h2 {
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--border);
+}
+#content > :first-child { margin-top: 0; }
+p, ul, ol, blockquote, pre, table { margin: 0 0 0.9em; }
+ul, ol { padding-left: 1.6em; }
+a { color: -apple-system-control-accent; }
+code, pre {
+    font: 0.92em ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--subtle);
+}
+pre {
+    padding: 0.7em 0.9em;
+    border-radius: 6px;
+    background: var(--subtle);
+    overflow-x: auto;
+}
+pre code {
+    padding: 0;
+    background: none;
+    font-size: 1em;
+}
+blockquote {
+    padding: 0 0 0 0.9em;
+    border-left: 3px solid var(--border);
+    color: GrayText;
+}
+table {
+    border-collapse: collapse;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+th, td {
+    padding: 0.3em 0.7em;
+    border: 1px solid var(--border);
+}
+th { background: var(--subtle); }
+hr {
+    height: 1px;
+    margin: 1.4em 0;
+    border: 0;
+    background: var(--border);
+}
+img { max-width: 100%; }
+</style>
+<script src="markdown-it.min.js"></script>
+<script>
+// -> Raw HTML in the source is escaped (`html: false`) so that documents cannot run scripts in the preview.
+var renderer = markdownit({ html: false, linkify: true });
+
+/// Renders the given Markdown source into the page, keeping the scroll position.
+function render(source) {
+    document.getElementById("content").innerHTML = renderer.render(source);
+}
+</script>
+</head>
+<body>
+<div id="content"></div>
+</body>
+</html>

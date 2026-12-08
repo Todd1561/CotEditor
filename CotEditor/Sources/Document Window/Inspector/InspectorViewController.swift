@@ -33,6 +33,7 @@ enum InspectorPane: Int, CaseIterable {
     case document
     case outline
     case warnings
+    case preview
 }
 
 
@@ -140,6 +141,9 @@ private extension InspectorPane {
             case .warnings:
                 String(localized: "InspectorPane.warnings.label",
                        defaultValue: "Warnings", table: "Document")
+            case .preview:
+                String(localized: "InspectorPane.preview.label",
+                       defaultValue: "Markdown Preview", table: "Document")
         }
     }
     
@@ -151,6 +155,7 @@ private extension InspectorPane {
             case .document: "document"
             case .outline: "list.bullet.indent"
             case .warnings: "exclamationmark.triangle"
+            case .preview: "eye"
         }
     }
     
@@ -168,6 +173,8 @@ private extension InspectorPane {
                 InspectorPaneHostingController(rootView: OutlineInspectorView(document: document))
             case .warnings:
                 InspectorPaneHostingController(rootView: WarningInspectorView(document: document))
+            case .preview:
+                MarkdownPreviewViewController(document: document)
         }
     }
 }
