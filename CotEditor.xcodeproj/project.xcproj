@@ -194,7 +194,7 @@
         "INFOPLIST_KEY_NSAppleEventsUsageDescription": "${PRODUCT_NAME} needs your approval to control other applications with AppleScript.",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "© 2005-2009 nakamuxu\n© 2011, 2014 usami-k\n© 2013-2026 1024jp",
         "INFOPLIST_KEY_NSMainStoryboardFile": "Main",
-        "MARKETING_VERSION": "7.2.1-alpha",
+        "MARKETING_VERSION": "7.2.1-todd.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.coteditor.CotEditor",
         "PRODUCT_NAME": "CotEditor",
         "SWIFT_STRICT_CONCURRENCY": "complete",
