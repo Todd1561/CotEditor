@@ -968,6 +968,12 @@ extension NSTextView: EditorCounter.Source { }
                 (item as? NSMenuItem)?.state = self.isFollowingFile ? .on : .off
                 return self.isFollowingFile || self.canFollowFile
                 
+            case #selector(compareWithOpenDocument):
+                return self.canCompareWithOpenDocument
+                
+            case #selector(compareWithSavedVersion):
+                return self.canCompareWithSavedVersion
+                
             case #selector(toggleEditable) where self.isFollowingFile:
                 // -> The document is read-only while following the file.
                 return false

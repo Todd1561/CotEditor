@@ -123,6 +123,31 @@
                                                 <action selector="revertDocumentToSaved:" target="Ady-hI-5gd" id="f6J-Sb-kOt"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Compare" id="cMp-mI-0Aa">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Compare" id="cMp-mN-0Ab">
+                                                <items>
+                                                    <menuItem title="With File…" id="cMp-fI-1Aa">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="compareWithFile:" target="Ady-hI-5gd" id="cMp-fI-1Ab"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="With Open Document…" id="cMp-oD-2Aa">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="compareWithOpenDocument:" target="Ady-hI-5gd" id="cMp-oD-2Ab"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="With Saved Version" id="cMp-sV-3Aa">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="compareWithSavedVersion:" target="Ady-hI-5gd" id="cMp-sV-3Ab"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="lTX-kr-xO1"/>
                                         <menuItem title="Show in Finder" secondaryImage="finder" catalog="system" id="qOo-dc-1LZ">
                                             <modifierMask key="keyEquivalentModifierMask"/>

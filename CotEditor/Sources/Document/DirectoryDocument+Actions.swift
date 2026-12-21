@@ -48,7 +48,10 @@ extension DirectoryDocument {
                  #selector(changeEncoding),
                  #selector(changeLineEnding),
                  #selector(toggleEditable),
-                 #selector(toggleFollowFile):
+                 #selector(toggleFollowFile),
+                 #selector(compareWithFile),
+                 #selector(compareWithOpenDocument),
+                 #selector(compareWithSavedVersion):
                 // -> PreviewDocument doesn't support file manipulation.
                 return (self.currentDocument as? TextDocument)?.validateUserInterfaceItem(item) ?? false
                 
@@ -188,6 +191,24 @@ extension DirectoryDocument {
     @objc func toggleFollowFile(_ sender: Any?) {
         
         (self.currentDocument as? TextDocument)?.toggleFollowFile(sender)
+    }
+    
+    
+    @objc func compareWithFile(_ sender: Any?) {
+        
+        (self.currentDocument as? TextDocument)?.compareWithFile(sender)
+    }
+    
+    
+    @objc func compareWithOpenDocument(_ sender: Any?) {
+        
+        (self.currentDocument as? TextDocument)?.compareWithOpenDocument(sender)
+    }
+    
+    
+    @objc func compareWithSavedVersion(_ sender: Any?) {
+        
+        (self.currentDocument as? TextDocument)?.compareWithSavedVersion(sender)
     }
     
     

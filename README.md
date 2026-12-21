@@ -14,6 +14,7 @@
 > - __`.config` files open as XML.__
 > - __Follow File__ (Format menu). A read-only `tail -f` style mode that shows new content live as another process appends to the file, and keeps the view scrolled to the end.
 > - __Markdown Preview__ (View > Inspector). A live preview of Markdown documents in the inspector panel (via [markdown-it](https://github.com/markdown-it/markdown-it)). Images and raw HTML are not rendered.
+> - __Compare__ (File > Compare). Opens a read-only tab that shows two texts side by side with the added, removed and changed lines highlighted. The current document can be compared with a file you pick, another open document, or its own saved version.
 >
 > ### Things to know
 >
